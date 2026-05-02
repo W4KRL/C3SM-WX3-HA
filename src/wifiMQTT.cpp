@@ -74,6 +74,8 @@ void connectToWiFi() {
   WiFi.persistent(false); // saves wear on flash by not saving Wi-Fi config to flash
   WiFi.mode(WIFI_STA);    // Wi-Fi starts OFF after deep sleep
 
+  WiFi.hostname(DEVICE_MODEL); // set hostname for DHCP and mDNS (also used in MQTT discovery)
+
   if (rtcValid) {
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD, rtcData.channel, rtcData.bssid, true);
   } else {

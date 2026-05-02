@@ -28,7 +28,7 @@ const float STATION_ELEV = 90.0;
 
 // calibrate your station's cell voltage reading by adjusting the fudge factor
 // FUDGE_FACTOR is the ratio of the actual voltage to the measured voltage
-const float FUDGE_FACTOR = 4.2 / 4.27; 
+const float FUDGE_FACTOR = 4.2 / 4.27;
 
 // maximum sleep is 4,294 seconds (71.5 hours) due to ESP.deepSleep()
 // accepting a maximum of 2^32-1 microseconds (about 71.5 hours)
@@ -43,15 +43,15 @@ const long MIN_RSSI = -85;
 // *******************************************************
 // **************** DEVICE IDENTITY **********************
 // *******************************************************
-#define DEVICE_ID "wx3"                                   // must be a macro for compile‑time concatenation
-constexpr const char *DEVICE_MODEL        = "D1M-WX3-HA";
-constexpr const char *DEVICE_MAKER        = "IoT Kits";
-constexpr const char *DEVICE_NAME_PREFIX  = "WX3 Weather Station ";
+#define DEVICE_ID "wx3"                            // must be a macro for compile‑time concatenation
+constexpr const char *DEVICE_MODEL = "D1M-WX3-HA"; // used in MQTT discovery and WiFi hostname
+constexpr const char *DEVICE_MAKER = "IoT Kits";
+constexpr const char *DEVICE_NAME_PREFIX = "WX3 Weather Station ";
 
 // --- MQTT / HOME ASSISTANT TOPICS ---
-#define DISCOVERY_PREFIX     "homeassistant"
-#define STATE_TOPIC_BASE     "home/weather/"
-#define STATE_TOPIC          STATE_TOPIC_BASE DEVICE_ID "/state"
+#define DISCOVERY_PREFIX "homeassistant"
+#define STATE_TOPIC_BASE "home/weather/"
+#define STATE_TOPIC STATE_TOPIC_BASE DEVICE_ID "/state"
 
 constexpr const char *MQTT_DISCOVERY_BASE = "wx3_";
 
