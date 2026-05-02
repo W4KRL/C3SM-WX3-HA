@@ -1,7 +1,7 @@
 /**
  * @file config.h
  * @author Karl Berger
- * @date 2026.04.23
+ * @date 2026.05.02
  * @brief Configuration constants for station behavior, device identity,
  *        MQTT topics, and Wi‑Fi/MQTT credential templates.
  *

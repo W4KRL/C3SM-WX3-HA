@@ -1,7 +1,7 @@
 /**
  * @file wifiMQTT.cpp
  * @author Karl Berger
- * @date 2026.04.15
+ * @date 2026.05.02
  * @brief Wiâ€‘Fi association, MQTT session management, and Home Assistant
  *        MQTT Discovery publishing for the ESP8266 weather station.
  *
@@ -77,8 +77,10 @@ void connectToWiFi() {
   WiFi.hostname(DEVICE_MODEL); // set hostname for DHCP and mDNS (also used in MQTT discovery)
 
   if (rtcValid) {
+    // Attempt fast reconnection using cached channel and BSSID
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD, rtcData.channel, rtcData.bssid, true);
   } else {
+    // No valid RTC data, do a normal connection (which may be slower)
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   }
 
@@ -87,14 +89,14 @@ void connectToWiFi() {
     if (++attempts > 100) // ~10 seconds
     {
       enterSleep(SLEEP_INTERVAL_SECONDS);
-      return;
+      return; // never returns, but satisfies the compiler's expectation of a void return type
     }
     delay(100);
   }
-  Serial.println("\nWi-Fi connected to AP: " + WiFi.SSID());
-  Serial.println("Local IP: " + WiFi.localIP().toString());
 
   // Only executed if Wi-Fi connected successfully
+  Serial.println("\nWi-Fi connected to AP: " + WiFi.SSID());
+  Serial.println("Local IP: " + WiFi.localIP().toString());
   sensorData.wifiRSSI = WiFi.RSSI();
   sensorAlarms.lowRSSI = (sensorData.wifiRSSI < MIN_RSSI);
 } // connectToWiFi()
@@ -108,14 +110,17 @@ void enterSleep(unsigned long sleep) {
   ESP.deepSleep(sleep * 1000000L, WAKE_RF_DEFAULT);
 } // enterSleep()
 
+// -------------------------------
+// Connect to MQTT Server
+// -------------------------------
 void connectToMqtt() {
   mqttClient.setServer(MQTT_SERVER, MQTT_PORT);
-  mqttClient.setBufferSize(1024);
+  mqttClient.setBufferSize(MQTT_MAX_PACKET_SIZE);
 
   String chipId = String(ESP.getChipId(), HEX);
   String clientId = String(MQTT_DISCOVERY_BASE) + chipId;
 
-  Serial.println("MQTT: connecting...");
+  Serial.println("MQTT: connecting to " + String(MQTT_SERVER) + ":" + String(MQTT_PORT));
   if (mqttClient.connect(clientId.c_str(), MQTT_USER, MQTT_PASSWORD)) {
     Serial.println("MQTT: connected");
     delay(150); // allow MQTT session to fully establish
@@ -266,7 +271,7 @@ void publishToMqtt() {
   j_publish["rssi"] = sensorData.wifiRSSI;
   j_publish["wake_time"] = rtcData.timeAwake / 1000.0; // convert ms â†’ s
 
-  char buffer[1024];
+  char buffer[MQTT_MAX_PACKET_SIZE];
   size_t jsonBytes = serializeJson(j_publish, buffer, sizeof(buffer));
 
   Serial.print("JSON packet size: ");
