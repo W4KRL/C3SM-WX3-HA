@@ -51,16 +51,14 @@
  * deployments.
  */
 
-#include "wifiMQTT.h" // self header
-
+#include "wifiMQTT.h"    // self header
 #include <ArduinoJson.h> // JSON serialization for MQTT payload
 #include <ESP8266WiFi.h> // Wi-Fi functions
-
-#include "config.h"  // Wi-Fi and MQTT parameters
-#include "globals.h" // global variables
-#include "rtc.h"     // read/write state to RTC memory between sleep cycles
-#include "secrets.h" // Wi-Fi credentials (not checked into source control)
-#include "sensors.h" // sensor data
+#include "config.h"      // Wi-Fi and MQTT parameters
+#include "globals.h"     // global variables
+#include "rtc.h"         // read/write state to RTC memory between sleep cycles
+#include "secrets.h"     // Wi-Fi credentials (not checked into source control)
+#include "sensors.h"     // sensor data
 
 static WiFiClient wifiClient;               // Wi-Fi client for MQTT connection
 static PubSubClient mqttClient(wifiClient); // MQTT client
@@ -136,7 +134,7 @@ void connectToMqtt() {
 struct SensorDef {
   const char *id_suffix;                   // "temp_c"
   const char *name;                        // "WX Temp C"
-  const char *unit;                        // "Â°C" or nullptr
+  const char *unit;                        // "C" (HA adds degree symbol) or nullptr
   const char *device_class;                // "temperature" or nullptr
   const char *icon;                        // "mdi:thermometer" or nullptr
   const char *value_template;              // "{{ value_json.temp_c }}"
@@ -150,9 +148,9 @@ struct SensorDef {
 // -------------------------------
 const SensorDef SENSORS[] = {
 
-    // Temperature (HA auto-converts to Â°F)
-    {"temp", "WX Temperature", "Â°C", "temperature", "mdi:thermometer", "{{ value_json.temp_c }}", nullptr,
-     "measurement", "1"},
+    // Temperature (HA auto-converts to °F)
+    {"temp", "WX Temperature", "C", "temperature", "mdi:thermometer", "{{ value_json.temp_c }}", nullptr, "measurement",
+     "1"},
 
     // Humidity (float, physical measurement)
     {"hum", "WX Humidity", "%", "humidity", "mdi:water-percent", "{{ value_json.humidity }}", nullptr, "measurement",
@@ -209,7 +207,10 @@ static void publishDiscovery() {
 
     j["name"] = s.name;
     j["unique_id"] = baseId + "_" + String(s.id_suffix);
-    j["state_topic"] = STATE_TOPIC;
+
+    // Construct the dynamic state topic
+    String dynamicStateTopic = String(BASE_TOPIC_PATH) + chipId + "/state";
+    j["state_topic"] = dynamicStateTopic;
 
     if (s.unit)
       j["unit_of_measurement"] = s.unit;
@@ -269,7 +270,7 @@ void publishToMqtt() {
   j_publish["battery"] = sensorData.battery;
   j_publish["battery_voltage"] = sensorData.battery_voltage;
   j_publish["rssi"] = sensorData.wifiRSSI;
-  j_publish["wake_time"] = rtcData.timeAwake / 1000.0; // convert ms â†’ s
+  j_publish["wake_time"] = rtcData.timeAwake / 1000.0;
 
   char buffer[MQTT_MAX_PACKET_SIZE];
   size_t jsonBytes = serializeJson(j_publish, buffer, sizeof(buffer));
@@ -280,7 +281,6 @@ void publishToMqtt() {
   Serial.print(sizeof(buffer));
   Serial.println(" bytes available)");
 
-  // Check for truncation
   if (jsonBytes >= sizeof(buffer) - 1) {
     Serial.println("WARNING: JSON truncated! Increase buffer size");
   }
@@ -288,13 +288,15 @@ void publishToMqtt() {
   Serial.println("Buffer contents:");
   Serial.println(buffer);
 
-  // const char *topic = "weather/station";
-  const char *topic = "home/weather/wx3/state";
-  mqttClient.publish(topic, buffer, true);
-  mqttClient.loop(); // ensure the publish is sent
+  // Get the chip ID again to build the same topic
+  String chipId = String(ESP.getChipId(), HEX);
+  String dynamicStateTopic = String(BASE_TOPIC_PATH) + chipId + "/state";
+
+  mqttClient.publish(dynamicStateTopic.c_str(), buffer, true);
+  mqttClient.loop();
 
   mqttClient.disconnect();
   delay(50);
 
-  writeRTC(); // Increments for next wake
+  writeRTC();
 } // publishToMqtt()
