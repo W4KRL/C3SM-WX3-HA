@@ -1,7 +1,7 @@
 /**
  * @file wifiMQTT.cpp
  * @author Karl Berger
- * @date 2026.05.02
+ * @date 2026.05.10
  * @brief Wiâ€‘Fi association, MQTT session management, and Home Assistant
  *        MQTT Discovery publishing for the ESP8266 weather station.
  *
@@ -156,8 +156,8 @@ const SensorDef SENSORS[] = {
     {"hum", "WX Humidity", "%", "humidity", "mdi:water-percent", "{{ value_json.humidity }}", nullptr, "measurement",
      "0"},
 
-    // Pressure (device_class is nullptr to prevent HA autoconvert to psi)
-    {"press", "WX Pressure", "hPa", nullptr, "mdi:gauge", "{{ value_json.seaLevelPressure }}", nullptr, "measurement",
+    // Pressure 
+    {"press", "WX Pressure", "hPa", "atmospheric_pressure", "mdi:gauge", "{{ value_json.seaLevelPressure }}", nullptr, "measurement",
      "1"},
 
     // Lux (float, physical measurement)
