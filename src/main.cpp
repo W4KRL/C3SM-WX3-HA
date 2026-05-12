@@ -1,7 +1,7 @@
 /**
  * @file main.cpp
  * @author Karl Berger
- * @date 2026.05.11
+ * @date 2026.05.12
  * @brief Main entry point for the D1M‑WX3‑HA solar‑powered ESP8266
  *        solar-powered deep‑sleep weather station firmware.
  *
@@ -71,11 +71,12 @@
 // *******************************************************
 // ******************** INCLUDES *************************
 // *******************************************************
-#include "config.h"   // Weather station parameters
-#include "globals.h"  // For startTime and global data structures
-#include "rtc.h"      // Store state between sleep cycles
-#include "sensors.h"  // Sensor functions and diagnostic printing
-#include "wifiMQTT.h" // Wi-Fi & MQTT functions
+#include "config.h"      // Weather station parameters
+#include "globals.h"     // For startTime and global data structures
+#include "mqttPublish.h" // MQTT publish functions
+#include "rtc.h"         // Store state between sleep cycles
+#include "sensors.h"     // Sensor functions and diagnostic printing
+#include "wifiConnect.h" // Wi-Fi and MQTT connection functions
 
 // *******************************************************
 // ********************** SETUP **************************
