@@ -120,7 +120,7 @@ void connectToMqtt() {
   mqttClient.setBufferSize(MQTT_MAX_PACKET_SIZE);
 
   String chipId = String(ESP.getChipId(), HEX);
-  String clientId = MQTT_DISCOVERY_BASE + chipId;
+  String clientId = (String)DEVICE_ID + "_" + chipId; 
 
   Serial.println("MQTT: connecting to " + String(MQTT_SERVER) + ":" + String(MQTT_PORT));
   if (mqttClient.connect(clientId.c_str(), MQTT_USER, MQTT_PASSWORD)) {
@@ -189,67 +189,46 @@ const size_t SENSOR_COUNT = sizeof(SENSORS) / sizeof(SENSORS[0]);
 // -------------------------------
 static void publishDiscovery() {
   String chipId = String(ESP.getChipId(), HEX);
-  String baseId = String(MQTT_DISCOVERY_BASE) + chipId; // "wx3_1a2b3c4d"
-  String topic;
-  String payload;
+  String baseId = (String)DEVICE_ID + "_" + chipId;
+  String stateTopic = String(STATE_TOPIC_BASE) + "/" + DEVICE_ID + "/state";
 
-  // ----- DEVICE OBJECT (shared by all sensors) -----
   JsonDocument j_device;
-  j_device["identifiers"][0] = baseId; // consistent with MQTT base ID
-  j_device["name"] = String(DEVICE_NAME_PREFIX) + "_" + chipId;
+  j_device["identifiers"][0] = baseId;
+  j_device["name"] = String(DEVICE_NAME_PREFIX) + " " + chipId;
   j_device["model"] = DEVICE_MODEL;
   j_device["manufacturer"] = DEVICE_MAKER;
 
-  // ----- LOOP THROUGH SENSOR DEFINITIONS -----
   for (size_t i = 0; i < SENSOR_COUNT; ++i) {
     const SensorDef &s = SENSORS[i];
 
-    // Build discovery topic
-    topic = "homeassistant/sensor/" + baseId + "_" + String(s.id_suffix) + "/config";
+    String uniqueId = baseId + "_" + String(s.id_suffix);
+    String topic = String(DISCOVERY_PREFIX) + "/sensor/" + uniqueId + "/config";
 
     JsonDocument j;
-
     j["name"] = s.name;
-    j["unique_id"] = baseId + "_" + String(s.id_suffix);
+    j["unique_id"] = uniqueId;
+    j["state_topic"] = stateTopic;
 
-    // Construct the dynamic state topic
-    String dynamicStateTopic = String(BASE_TOPIC_PATH) + chipId + "/state";
-    j["state_topic"] = dynamicStateTopic;
-
-    if (s.unit)
-      j["unit_of_measurement"] = s.unit;
-
-    if (s.device_class)
-      j["device_class"] = s.device_class;
-
-    if (s.icon)
-      j["icon"] = s.icon;
-
-    if (s.value_template)
-      j["value_template"] = s.value_template;
-
-    if (s.entity_category)
-      j["entity_category"] = s.entity_category;
-
-    // NEW: state_class (only if provided)
-    if (s.state_class)
-      j["state_class"] = s.state_class;
-
-    // NEW: suggested_display_precision (convert string â†’ int)
-    if (s.suggested_display_precision)
+    if (s.unit) j["unit_of_measurement"] = s.unit;
+    if (s.device_class) j["device_class"] = s.device_class;
+    if (s.icon) j["icon"] = s.icon;
+    if (s.value_template) j["value_template"] = s.value_template;
+    if (s.entity_category) j["entity_category"] = s.entity_category;
+    if (s.state_class) j["state_class"] = s.state_class;
+    if (s.suggested_display_precision) {
       j["suggested_display_precision"] = atoi(s.suggested_display_precision);
+    }
 
-    // Device metadata (unchanged)
     j["device"] = j_device;
 
-    payload = "";
+    String payload;
     serializeJson(j, payload);
-
     mqttClient.publish(topic.c_str(), payload.c_str(), true);
     mqttClient.loop();
   }
+
   Serial.println("MQTT: discovery published");
-} // publishDiscovery()
+}
 
 // -------------------------------
 // publishToMqtt()
@@ -259,11 +238,9 @@ void publishToMqtt() {
     Serial.println("MQTT: not connected, skipping discover & publish");
     return;
   }
-  unsigned int discoveryCount = DISCOVERY_INTERVAL_HOURS * 3600UL / SLEEP_INTERVAL_SECONDS;
-  // if (rtcData.wakeCount % discoveryCount == 0) {
+
   publishDiscovery();
   mqttClient.loop();
-  // }
 
   JsonDocument j_publish;
   j_publish["temp_c"] = sensorData.celsius;
@@ -291,22 +268,10 @@ void publishToMqtt() {
   Serial.println("Buffer contents:");
   Serial.println(buffer);
 
-<<<<<<< HEAD
-  // Get the chip ID again to build the same topic
-  String chipId = String(ESP.getChipId(), HEX);
-  String dynamicStateTopic = String(BASE_TOPIC_PATH) + chipId + "/state";
-
-  mqttClient.publish(dynamicStateTopic.c_str(), buffer, true);
+  mqttClient.publish(STATE_TOPIC, buffer, true);
   mqttClient.loop();
-
+  delay(20);
   mqttClient.disconnect();
-  delay(50);
 
   writeRTC();
-  == == == = const char *topic = "home/weather/wx3/state";
-  mqttClient.publish(topic, buffer, true);
-  mqttClient.loop(); // ensure the publish is sent
-  delay(20);         // small delay to improve reliability of MQTT transmission before disconnecting
-  mqttClient.disconnect();
->>>>>>> c93480a (Work in progress before rebase)
-} // publishToMqtt()
+}
