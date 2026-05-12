@@ -1,7 +1,7 @@
 /**
  * @file main.cpp
  * @author Karl Berger
- * @date 2026.04.25
+ * @date 2026.05.11
  * @brief Main entry point for the D1M‑WX3‑HA solar‑powered ESP8266
  *        solar-powered deep‑sleep weather station firmware.
  *

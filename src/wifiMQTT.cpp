@@ -1,7 +1,11 @@
 /**
  * @file wifiMQTT.cpp
  * @author Karl Berger
+<<<<<<< HEAD
  * @date 2026.05.10
+=======
+ * @date 2026.05.11
+>>>>>>> c93480a (Work in progress before rebase)
  * @brief Wiâ€‘Fi association, MQTT session management, and Home Assistant
  *        MQTT Discovery publishing for the ESP8266 weather station.
  *
@@ -116,7 +120,7 @@ void connectToMqtt() {
   mqttClient.setBufferSize(MQTT_MAX_PACKET_SIZE);
 
   String chipId = String(ESP.getChipId(), HEX);
-  String clientId = String(MQTT_DISCOVERY_BASE) + chipId;
+  String clientId = MQTT_DISCOVERY_BASE + chipId;
 
   Serial.println("MQTT: connecting to " + String(MQTT_SERVER) + ":" + String(MQTT_PORT));
   if (mqttClient.connect(clientId.c_str(), MQTT_USER, MQTT_PASSWORD)) {
@@ -156,9 +160,9 @@ const SensorDef SENSORS[] = {
     {"hum", "WX Humidity", "%", "humidity", "mdi:water-percent", "{{ value_json.humidity }}", nullptr, "measurement",
      "0"},
 
-    // Pressure 
-    {"press", "WX Pressure", "hPa", "atmospheric_pressure", "mdi:gauge", "{{ value_json.seaLevelPressure }}", nullptr, "measurement",
-     "1"},
+    // Pressure
+    {"press", "WX Pressure", "hPa", "atmospheric_pressure", "mdi:gauge", "{{ value_json.seaLevelPressure }}", nullptr,
+     "measurement", "1"},
 
     // Lux (float, physical measurement)
     {"lux", "WX Lux", "lx", "illuminance", "mdi:weather-sunny", "{{ value_json.lux }}", nullptr, "measurement", "0"},
@@ -251,16 +255,15 @@ static void publishDiscovery() {
 // publishToMqtt()
 // -------------------------------
 void publishToMqtt() {
-  unsigned int discoveryCount = DISCOVERY_INTERVAL_HOURS * 3600UL / SLEEP_INTERVAL_SECONDS;
-  if (rtcData.wakeCount % discoveryCount == 0) {
-    publishDiscovery();
-    mqttClient.loop();
-  }
-
   if (!mqttClient.connected()) {
-    Serial.println("MQTT: not connected, skipping publish");
+    Serial.println("MQTT: not connected, skipping discover & publish");
     return;
   }
+  unsigned int discoveryCount = DISCOVERY_INTERVAL_HOURS * 3600UL / SLEEP_INTERVAL_SECONDS;
+  // if (rtcData.wakeCount % discoveryCount == 0) {
+  publishDiscovery();
+  mqttClient.loop();
+  // }
 
   JsonDocument j_publish;
   j_publish["temp_c"] = sensorData.celsius;
@@ -288,6 +291,7 @@ void publishToMqtt() {
   Serial.println("Buffer contents:");
   Serial.println(buffer);
 
+<<<<<<< HEAD
   // Get the chip ID again to build the same topic
   String chipId = String(ESP.getChipId(), HEX);
   String dynamicStateTopic = String(BASE_TOPIC_PATH) + chipId + "/state";
@@ -299,4 +303,10 @@ void publishToMqtt() {
   delay(50);
 
   writeRTC();
+  == == == = const char *topic = "home/weather/wx3/state";
+  mqttClient.publish(topic, buffer, true);
+  mqttClient.loop(); // ensure the publish is sent
+  delay(20);         // small delay to improve reliability of MQTT transmission before disconnecting
+  mqttClient.disconnect();
+>>>>>>> c93480a (Work in progress before rebase)
 } // publishToMqtt()
