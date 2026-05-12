@@ -1,18 +1,14 @@
 /**
  * @file wifiMQTT.cpp
  * @author Karl Berger
-<<<<<<< HEAD
- * @date 2026.05.10
-=======
  * @date 2026.05.11
->>>>>>> c93480a (Work in progress before rebase)
  * @brief Wiâ€‘Fi association, MQTT session management, and Home Assistant
  *        MQTT Discovery publishing for the ESP8266 weather station.
  *
- * This module handles all networkâ€‘layer responsibilities required during
- * each deepâ€‘sleep wake cycle, including:
+ * This module handles all network-layer responsibilities required during
+ * each deep-sleep wake cycle, including:
  *
- *   - Fast Wiâ€‘Fi reconnection using RTCâ€‘stored channel and BSSID
+ *   - Fast Wiâ€‘Fi reconnection using RTC-stored channel and BSSID
  *   - MQTT client setup, connection, and teardown
  *   - Publishing Home Assistant MQTT Discovery configuration
  *   - Publishing the sensor JSON state payload
@@ -21,7 +17,7 @@
  * Functional responsibilities:
  *
  *   - connectToWiFi():
- *       Performs Wiâ€‘Fi association using RTCâ€‘cached parameters when valid.
+ *       Performs Wi-Fi association using RTC-stored parameters when valid.
  *       Applies connection timeout logic and updates RSSI + alarm flags.
  *
  *   - enterSleep():
@@ -42,12 +38,12 @@
  *
  * Dependencies:
  *   - wifiMQTT.h: Public interface for this module.
- *   - config.h: Wiâ€‘Fi, MQTT, and device configuration constants.
+ *   - config.h: Wi-Fi, MQTT, and device configuration constants.
  *   - sensors.h: Provides sensorData and acquisition routines.
  *   - globals.h: Global state, alarms, and shared structures.
- *   - rtc.h: RTC persistence for wake counters and Wiâ€‘Fi fastâ€‘connect data.
- *   - secrets.h: Wiâ€‘Fi and MQTT credentials (excluded from version control).
- *   - <ESP8266WiFi.h>: Wiâ€‘Fi stack and RSSI access.
+ *   - rtc.h: RTC persistence for wake counters and Wi-Fi fast-connect data.
+ *   - secrets.h: Wi-Fi and MQTT credentials (excluded from version control).
+ *   - <ESP8266WiFi.h>: Wi-Fi stack and RSSI access.
  *   - <ArduinoJson.h>: JSON serialization for MQTT payloads.
  *
  * This module is optimized for deterministic behavior and minimal wakeâ€‘time
@@ -138,7 +134,7 @@ void connectToMqtt() {
 struct SensorDef {
   const char *id_suffix;                   // "temp_c"
   const char *name;                        // "WX Temp C"
-  const char *unit;                        // "C" (HA adds degree symbol) or nullptr
+  const char *unit;                        // "°C" or nullptr
   const char *device_class;                // "temperature" or nullptr
   const char *icon;                        // "mdi:thermometer" or nullptr
   const char *value_template;              // "{{ value_json.temp_c }}"
@@ -153,7 +149,7 @@ struct SensorDef {
 const SensorDef SENSORS[] = {
 
     // Temperature (HA auto-converts to °F)
-    {"temp", "WX Temperature", "C", "temperature", "mdi:thermometer", "{{ value_json.temp_c }}", nullptr, "measurement",
+    {"temp", "WX Temperature", "°C", "temperature", "mdi:thermometer", "{{ value_json.temp_c }}", nullptr, "measurement",
      "1"},
 
     // Humidity (float, physical measurement)
@@ -239,8 +235,11 @@ void publishToMqtt() {
     return;
   }
 
-  publishDiscovery();
-  mqttClient.loop();
+  if (rtcData.wakeCount % DISCOVERY_CYCLES == 0) {
+    Serial.println("MQTT: discovery published");
+    publishDiscovery();
+    mqttClient.loop();
+  }
 
   JsonDocument j_publish;
   j_publish["temp_c"] = sensorData.celsius;

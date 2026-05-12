@@ -34,6 +34,7 @@ const float FUDGE_FACTOR = 4.2 / 4.27;
 // accepting a maximum of 2^32-1 microseconds (about 71.5 hours)
 const unsigned int SLEEP_INTERVAL_SECONDS = 600;
 const unsigned int DISCOVERY_INTERVAL_HOURS = 12;
+const unsigned int DISCOVERY_CYCLES = (DISCOVERY_INTERVAL_HOURS * 3600UL) / SLEEP_INTERVAL_SECONDS;
 
 // You may change MIN_RSSI if you are consistently
 // getting low RSSI warnings.
