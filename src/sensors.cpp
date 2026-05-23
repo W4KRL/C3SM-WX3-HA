@@ -106,7 +106,7 @@ void readSensors() {
   delay(50);             // small delay for I2C bus stabilization
 
   // --- SHT4x: temperature and humidity (authoritative) ---
-  static int16_t sht4xError;
+  int16_t sht4xError;
   mySHT4x.begin(Wire, SHT40_I2C_ADDR_44); // default I2C address for SHT4x
   sht4xError = mySHT4x.measureHighPrecision(sensorData.celsius, sensorData.humidity);
   if (sht4xError != 0) {
@@ -149,7 +149,7 @@ void readSensors() {
 
   // Low battery alarm at <20%
   sensorAlarms.lowCell = (sensorData.battery < 20);
-}
+} // readSensors()
 
 void printToSerialPort() {
   char buffer[80]; // buffer to store formatted print strings

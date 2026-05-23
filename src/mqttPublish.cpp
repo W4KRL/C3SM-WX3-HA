@@ -188,6 +188,4 @@ void publishToMqtt() {
   mqttClient.loop();
   delay(20);
   mqttClient.disconnect();
-
-  writeRTC();
 }

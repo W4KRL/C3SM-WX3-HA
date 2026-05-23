@@ -19,9 +19,7 @@
 
 #pragma once
 
-#include <Arduino.h> 
+#include <Arduino.h>
 
-void initSensors();
 void readSensors();
 void printToSerialPort();
-
