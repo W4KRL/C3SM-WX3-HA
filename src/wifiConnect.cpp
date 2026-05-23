@@ -4,7 +4,7 @@
  * @date 2026.05.23
  * @brief Implementation of Wi‑Fi connection and deep‑sleep control.
  *
- * Handles all Wi‑Fi association logic for the ESP8266 weather station,
+ * Handles all Wi‑Fi association logic for the ESP32-C3 weather station,
  * including fast reconnection using RTC‑cached channel/BSSID data. Also
  * provides the deep‑sleep entry function used after MQTT publishing.
  *

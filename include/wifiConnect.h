@@ -2,7 +2,7 @@
  * @file wifiConnect.h
  * @author Karl Berger / Claude Code
  * @date 2026.05.23
- * @brief Wi‑Fi connection and deep‑sleep interface for ESP8266 weather station.
+ * @brief Wi‑Fi connection and deep‑sleep interface for ESP32-C3 weather station.
  *
  * Provides the public API for establishing a Wi‑Fi connection using fast
  * reconnection data stored in RTC memory, and for entering deep sleep after

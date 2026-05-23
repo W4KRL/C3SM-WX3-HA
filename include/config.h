@@ -6,7 +6,7 @@
  *        MQTT topics, and Wi‑Fi/MQTT credential templates.
  *
  * This header centralizes all compile‑time configuration parameters used
- * throughout the ESP8266 deep‑sleep weather station firmware, including:
+ * throughout the ESP32-C3 deep‑sleep weather station firmware, including:
  *
  *   - Station elevation and environmental calculation factors
  *   - Deep‑sleep interval timing and MQTT discovery interval
@@ -84,6 +84,6 @@ This file is not checked into source control to keep your credentials secure.
 #define MQTT_PORT 1883   // replace with your MQTT server port if not 1883 
 #define MQTT_USER ""     // replace with your MQTT username 
 #define MQTT_PASSWORD "" // replace with your MQTT password
-#define MQTT_CLIENTID "ESP8266_sleep_mode"	// replace with your MQTT client ID (must be unique on your MQTT server)
+#define MQTT_CLIENTID "ESP32-C3_sleep_mode"	// replace with your MQTT client ID (must be unique on your MQTT server)
 
 */

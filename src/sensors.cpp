@@ -2,7 +2,7 @@
  * @file sensors.cpp
  * @author Karl Berger / Claude Code
  * @date 2026.05.23
- * @brief Environmental and electrical sensor acquisition for the ESP8266
+ * @brief Environmental and electrical sensor acquisition for the ESP32-C3
  *        deep‑sleep weather station.
  *
  * This module encapsulates all sensor‑level interactions for the device,

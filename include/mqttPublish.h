@@ -2,7 +2,7 @@
  * @file mqttPublish.h
  * @author Karl Berger / Claude Code
  * @date 2026.05.23
- * @brief MQTT connection and publishing interface for ESP8266 weather station.
+ * @brief MQTT connection and publishing interface for ESP32-C3 weather station.
  *
  * Declares the public functions for establishing an MQTT session and publishing
  * sensor data to Home Assistant. Discovery publishing is handled automatically

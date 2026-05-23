@@ -2,8 +2,8 @@
  * @file main.cpp
  * @author Karl Berger / Claude Code
  * @date 2026.05.23
- * @brief Main entry point for the D1M‑WX3‑HA solar‑powered ESP8266
- *        solar-powered deep‑sleep weather station firmware.
+ * @brief Main entry point for the D1M‑WX3‑HA solar‑powered ESP32-C3
+ *        deep‑sleep weather station firmware.
  *
  * This module coordinates the complete wake‑cycle pipeline:
  *   1. Initialize, read sensors and set alarms (BME280, BH1750, SHT4x, battery voltage)
@@ -30,7 +30,7 @@
  *   endurance across long‑term sleep/wake cycles.
  *
  * @details
- * The D1‑WX3‑HA Weather Station uses a D1 Mini ESP8266 module with an 
+ * The C3SM‑WX3‑HA Weather Station uses an ESP32-C3 Super Mini module with an
  * SHT4x (temperature humidity) sensor, a BME280 (for pressure only) sensor and 
  * BH1750 (illuminance) sensor. Data is published to Home Assistant via MQTT, including:
  *   - Temperature (°C)
