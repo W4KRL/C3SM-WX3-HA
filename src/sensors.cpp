@@ -1,7 +1,7 @@
 /**
  * @file sensors.cpp
- * @author Karl Berger
- * @date 2026.04.15
+ * @author Karl Berger / Claude Code
+ * @date 2026.05.23
  * @brief Environmental and electrical sensor acquisition for the ESP8266
  *        deep‑sleep weather station.
  *
@@ -49,6 +49,9 @@
 #include "sensors.h" // self header
 #include "config.h"  // configuration constants
 #include "globals.h" // global variables
+
+#include <Arduino.h>
+extern HardwareSerial Serial;
 
 #include <Wire.h>              // I2C bus
 #include <BME280I2C.h>         // BME280 environmental sensor class
@@ -98,9 +101,7 @@ float calcSeaLevelPressure(float celsius, float stationPressure, float elevation
 } // calculateSeaLevelPressure()
 
 void readSensors() {
-  // D1 Mini default I2C pins
-  const int SDA_PIN = 4; // D2 on D1 Mini
-  const int SCL_PIN = 5; // D1 on D1 Mini
+  // Initialize I2C on pins from config.h (ESP32-C3 adapter mapping)
   Wire.begin(SDA_PIN, SCL_PIN);
   Wire.setClock(100000); // Set clock to 100kHz for added stability
   delay(50);             // small delay for I2C bus stabilization
@@ -143,7 +144,7 @@ void readSensors() {
   }
 
   // --- Battery voltage ---
-  float v = analogRead(A0) * (5.0f / 1023.0f);
+  float v = analogRead(BAT_ADC_PIN) * (3.3f / 4095.0f) * (168.0f / 100.0f);
   sensorData.battery_voltage = v * FUDGE_FACTOR;
   sensorData.battery = lipoSOC(sensorData.battery_voltage);
 

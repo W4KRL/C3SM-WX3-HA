@@ -1,7 +1,7 @@
 /**
  * @file mqttPublish.h
- * @author Karl Berger
- * @date 2026.05.12
+ * @author Karl Berger / Claude Code
+ * @date 2026.05.23
  * @brief MQTT connection and publishing interface for ESP8266 weather station.
  *
  * Declares the public functions for establishing an MQTT session and publishing

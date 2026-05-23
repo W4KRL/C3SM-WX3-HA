@@ -1,7 +1,7 @@
 /**
  * @file wifiConnect.cpp
- * @author Karl Berger
- * @date 2026.05.12
+ * @author Karl Berger / Claude Code
+ * @date 2026.05.23
  * @brief Implementation of Wi‑Fi connection and deep‑sleep control.
  *
  * Handles all Wi‑Fi association logic for the ESP8266 weather station,
@@ -17,21 +17,24 @@
  */
 
 #include "wifiConnect.h" // Wi-Fi and MQTT connection functions
-#include <ESP8266WiFi.h> // Wi-Fi functions and RSSI access
-#include "config.h"      // Wi-Fi c configuration constants
-#include "globals.h"     // global variables for sensor data and alarms
-#include "rtc.h"         // RTC persistence for wake counters and Wi-Fi fast-connect data
-#include "secrets.h"     // Wi-Fi credentials (excluded from version control)
+#include <WiFi.h>        // Wi-Fi functions and RSSI access
+#include <esp_sleep.h>
+#include "config.h" // Wi-Fi configuration constants
+#include <Arduino.h>
+extern HardwareSerial Serial;
+#include "globals.h" // global variables for sensor data and alarms
+#include "rtc.h"     // RTC persistence for wake counters and Wi-Fi fast-connect data
+#include "secrets.h" // Wi-Fi credentials (excluded from version control)
 
 void connectToWiFi() {
   bool rtcValid = readRTC();
 
   WiFi.persistent(false);
   WiFi.mode(WIFI_STA);
-  WiFi.hostname(DEVICE_MODEL);
+  WiFi.setHostname(DEVICE_MODEL);
 
   if (rtcValid) {
-    WiFi.begin(WIFI_SSID, WIFI_PASSWORD, rtcData.channel, rtcData.bssid, true);
+    WiFi.begin(WIFI_SSID, WIFI_PASSWORD, rtcData.channel, rtcData.bssid);
   } else {
     WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
   }
@@ -55,5 +58,5 @@ void connectToWiFi() {
 void enterSleep(unsigned long sleep) {
   WiFi.disconnect(true);
   delay(5);
-  ESP.deepSleep(sleep * 1000000L, WAKE_RF_DEFAULT);
+  esp_deep_sleep(sleep * 1000000ULL);
 } // enterSleep()

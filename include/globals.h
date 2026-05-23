@@ -1,8 +1,8 @@
 /**
  * @file globals.h
- * @author Karl Berger
- * @date 2026.04.15
- * @brief Global data structures and shared state for the ESP8266
+ * @author Karl Berger / Claude Code
+ * @date 2026.05.23
+ * @brief Global data structures and shared state for the ESP32-C3
  *        deep‑sleep weather station firmware.
  *
  * This header defines the core data models used across all modules:
@@ -17,10 +17,11 @@
  *       or operational warnings (low battery, low RSSI).
  *
  *   - RTCData:
- *       Compact, CRC‑protected structure persisted in RTC user memory
- *       across deep‑sleep cycles. Stores Wi‑Fi fast‑connect parameters,
- *       wake counter, previous‑cycle alarm states, and accumulated
- *       awake‑time budget.
+ *       Compact, CRC‑protected structure stored in RTC slow memory
+ *       on ESP32-C3 using `RTC_DATA_ATTR`. Fields persist across
+ *       deep‑sleep cycles without explicit read/write calls. Stores
+ *       Wi‑Fi fast‑connect parameters, wake counter, previous‑cycle
+ *       alarm states, and accumulated awake‑time budget.
  *
  * Additionally, this header declares global instances of these structures
  * and shared state variables such as `startTime`. These
@@ -60,7 +61,7 @@ struct SensorAlarms {
 #define FAIL_SHT4X (1 << 4)
 
 struct RTCData {
-  uint32_t crc32;     // 4  CRC32 checksum to validate RTC memory contents
+  uint32_t crc32;     // 4  CRC32 checksum to validate persisted contents
   uint8_t channel;    // 1  WiFi channel (0–13)
   uint8_t bssid[6];   // 6  WiFi BSSID (AP's MAC address)
   uint8_t wakeCount;  // 1  Wake-cycle counter (rolls over at 255)

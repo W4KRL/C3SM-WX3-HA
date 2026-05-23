@@ -1,18 +1,19 @@
 /**
  * @file rtc.h
- * @author Karl Berger
- * @date 2026.04.15
- * @brief Public interface for RTC memory handling on the ESP8266.
+ * @author Karl Berger / Claude Code
+ * @date 2026.05.23
+ * @brief Public interface for RTC state handling on ESP32-C3.
  *
- * This header declares the functions used to persist lightweight state
- * across deep‑sleep cycles using the ESP8266’s RTC user memory region.
- * The implementation (rtc.cpp) provides CRC‑protected read/write logic
- * and exposes a minimal API for:
+ * This header declares a minimal API that supports validation and
+ * update of the compact `RTCData` structure which is persisted in RTC
+ * slow memory on ESP32-C3 via `RTC_DATA_ATTR`. The implementation in
+ * `rtc.cpp` provides:
  *
- *   - Reading RTC memory and validating its CRC
- *   - Writing updated state (Wi‑Fi fast‑connect data, wake counters, alarms)
- *   - Checking alarm transitions between wake cycles
- *   - Computing CRC32 for data integrity
+ *   - `readRTC()`: Validate CRC of the in‑memory `rtcData` block and
+ *     treat invalid data as a cold start.
+ *   - `writeRTC()`: Update fields and recompute CRC. No explicit
+ *     memory write is required; persistence is handled by the attribute.
+ *   - `checkAlarms()` and `calculateCRC32()` helpers.
  *
  * These functions are intentionally small and deterministic to support
  * short wake windows in battery‑powered deployments.
@@ -24,4 +25,3 @@
 
 bool readRTC();
 void writeRTC();
-

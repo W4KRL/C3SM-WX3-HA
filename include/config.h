@@ -1,7 +1,7 @@
 /**
  * @file config.h
- * @author Karl Berger
- * @date 2026.05.10
+ * @author Karl Berger / Claude Code
+ * @date 2026.05.23
  * @brief Configuration constants for station behavior, device identity,
  *        MQTT topics, and Wi‑Fi/MQTT credential templates.
  *
@@ -30,6 +30,13 @@ const float STATION_ELEV = 90.0;
 // FUDGE_FACTOR is the ratio of the actual voltage to the measured voltage
 const float FUDGE_FACTOR = 4.2 / 4.27;
 
+// GPIO pin mappings for ESP32-C3 Super Mini (adapter board)
+#define SDA_PIN 7
+#define SCL_PIN 6
+#define BAT_ADC_PIN 4
+
+// (Serial alias removed) Use core-provided Serial instance.
+
 // maximum sleep is 4,294 seconds (71.5 hours) due to ESP.deepSleep()
 // accepting a maximum of 2^32-1 microseconds (about 71.5 hours)
 const unsigned int SLEEP_INTERVAL_SECONDS = 600;
@@ -44,14 +51,14 @@ const long MIN_RSSI = -85;
 // *******************************************************
 // **************** DEVICE IDENTITY **********************
 // *******************************************************
-#define DEVICE_ID            "wx3"
-#define DEVICE_MODEL         "D1M-WX3-HA"
-#define DEVICE_MAKER         "IoT Kits"
-#define DEVICE_NAME_PREFIX   "WX3 Weather Station"
+#define DEVICE_ID "wx3"
+#define DEVICE_MODEL "D1M-WX3-HA"
+#define DEVICE_MAKER "IoT Kits"
+#define DEVICE_NAME_PREFIX "WX3 Weather Station"
 
-#define DISCOVERY_PREFIX     "homeassistant"
-#define STATE_TOPIC_BASE     "home/weather"
-#define STATE_TOPIC          STATE_TOPIC_BASE "/" DEVICE_ID "/state"
+#define DISCOVERY_PREFIX "homeassistant"
+#define STATE_TOPIC_BASE "home/weather"
+#define STATE_TOPIC STATE_TOPIC_BASE "/" DEVICE_ID "/state"
 
 // *******************************************************
 // **************** SECRETS.H TEMPLATE *******************

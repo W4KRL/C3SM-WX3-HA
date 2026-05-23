@@ -1,7 +1,7 @@
 /**
  * @file mqttPublish.cpp
- * @author Karl Berger
- * @date 2026.05.12
+ * @author Karl Berger / Claude Code
+ * @date 2026.05.23
  * @brief Implementation of MQTT connection, discovery, and sensor publishing.
  *
  * Contains the MQTT client instance and all logic required to publish both
@@ -20,9 +20,11 @@
  *   - Uses static WiFiClient + PubSubClient instances local to this module
  */
 
-#include "mqttPublish.h"  // MQTT connection and publishing implementation
-#include <ArduinoJson.h>  // JSON serialization for MQTT payloads
-#include <ESP8266WiFi.h>  // Wi-Fi functions and RSSI access
+#include "mqttPublish.h" // MQTT connection and publishing implementation
+#include <ArduinoJson.h> // JSON serialization for MQTT payloads
+#include <WiFi.h>        // Wi-Fi functions and RSSI access
+#include <Arduino.h>
+extern HardwareSerial Serial;
 #include <WiFiClient.h>   // Wi-Fi client for MQTT connection
 #include <PubSubClient.h> // MQTT client library
 
@@ -86,7 +88,7 @@ void connectToMqtt() {
   mqttClient.setServer(MQTT_SERVER, MQTT_PORT);
   mqttClient.setBufferSize(MQTT_MAX_PACKET_SIZE);
 
-  String chipId = String(ESP.getChipId(), HEX);
+  String chipId = String((uint32_t)ESP.getEfuseMac(), HEX);
   String clientId = (String)DEVICE_ID + "_" + chipId;
 
   Serial.println("MQTT: connecting to " + String(MQTT_SERVER) + ":" + String(MQTT_PORT));
@@ -104,7 +106,7 @@ void connectToMqtt() {
 // MQTT Discovery
 // -------------------------------
 static void publishDiscovery() {
-  String chipId = String(ESP.getChipId(), HEX);
+  String chipId = String((uint32_t)ESP.getEfuseMac(), HEX);
   String baseId = (String)DEVICE_ID + "_" + chipId;
   String stateTopic = String(STATE_TOPIC_BASE) + "/" + DEVICE_ID + "/state";
 
