@@ -21,7 +21,6 @@
 #include <esp_sleep.h>
 #include "config.h" // Wi-Fi configuration constants
 #include <Arduino.h>
-extern HardwareSerial Serial;
 #include "globals.h" // global variables for sensor data and alarms
 #include "rtc.h"     // RTC persistence for wake counters and Wi-Fi fast-connect data
 #include "secrets.h" // Wi-Fi credentials (excluded from version control)

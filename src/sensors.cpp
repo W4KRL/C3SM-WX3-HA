@@ -51,8 +51,6 @@
 #include "globals.h" // global variables
 
 #include <Arduino.h>
-extern HardwareSerial Serial;
-
 #include <Wire.h>              // I2C bus
 #include <BME280I2C.h>         // BME280 environmental sensor class
 #include <hp_BH1750.h>         // BH1750 light sensor class

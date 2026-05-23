@@ -24,7 +24,6 @@
 #include <ArduinoJson.h> // JSON serialization for MQTT payloads
 #include <WiFi.h>        // Wi-Fi functions and RSSI access
 #include <Arduino.h>
-extern HardwareSerial Serial;
 #include <WiFiClient.h>   // Wi-Fi client for MQTT connection
 #include <PubSubClient.h> // MQTT client library
 
