@@ -51,10 +51,10 @@ const long MIN_RSSI = -85;
 // *******************************************************
 // **************** DEVICE IDENTITY **********************
 // *******************************************************
-#define DEVICE_ID "wx3"
-#define DEVICE_MODEL "D1M-WX3-HA"
+#define DEVICE_ID "wx3c3"
+#define DEVICE_MODEL "C3SM-WX3-HA"
 #define DEVICE_MAKER "IoT Kits"
-#define DEVICE_NAME_PREFIX "WX3 Weather Station"
+#define DEVICE_NAME_PREFIX "C3SM WX3 Weather Station"
 
 #define DISCOVERY_PREFIX "homeassistant"
 #define STATE_TOPIC_BASE "home/weather"
